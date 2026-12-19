@@ -30,10 +30,10 @@ SHEET         = "Daily_Summary"
 
 # 實際帳單記錄 — 從 gas.e-letter.com.tw 歷史帳單手動抄錄，新帳單請手動新增
 KNOWN_BILLS = [
-    {"deg": 1, "rate": 13.14, "base": 300, "total": 313},
-    {"deg": 1, "rate": 13.14, "base": 300, "total": 313},
-    {"deg": 2, "rate": 13.28, "base": 300, "total": 327},
-    {"deg": 1, "rate": 13.41, "base": 300, "total": 313},
+    {"deg": 1, "rate": 13.14, "base": 300, "total": 313, "period": "2025/10-11"},
+    {"deg": 1, "rate": 13.14, "base": 300, "total": 313, "period": "2025/12-2026/1"},
+    {"deg": 2, "rate": 13.28, "base": 300, "total": 327, "period": "2026/2-3"},
+    {"deg": 1, "rate": 13.41, "base": 300, "total": 313, "period": "2026/4-5"},
     {"deg": 0, "rate": 13.41, "base": 300.0, "total": 300.0, "period": "2026/6-7"},
     {"deg": 0, "rate": 13.41, "base": 300.0, "total": 300.0, "period": "2026/8-9"},
     {"deg": 0, "rate": 13.41, "base": 300.0, "total": 300.0, "period": "2026/10-11"},
