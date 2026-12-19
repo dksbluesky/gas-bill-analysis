@@ -163,10 +163,11 @@ class App(tk.Tk):
         dlg = tk.Toplevel(self)
         dlg.title("新增帳單記錄")
         dlg.configure(bg="#FFF7ED")
-        dlg.geometry("350x290")
+        dlg.geometry("360x350")
         dlg.grab_set()
 
-        fields = [("計費氣量（度）— 不是本次度數（表讀數）", "deg", ""), ("單價", "rate", ""),
+        fields = [("帳單期間（例 2026/12-2027/1）", "period", ""),
+                  ("計費氣量（度）— 不是本次度數（表讀數）", "deg", ""), ("單價", "rate", ""),
                   ("基本費", "base", "300"), ("合計金額（可留空自動試算）", "total", "")]
         entries = {}
         for label, key, default in fields:
@@ -176,7 +177,28 @@ class App(tk.Tk):
             e.pack(fill="x", padx=16)
             entries[key] = e
 
+        def _validate_period(period: str):
+            m1 = re.fullmatch(r"(\d{4})/(\d{1,2})-(\d{1,2})", period)
+            m2 = re.fullmatch(r"(\d{4})/(\d{1,2})-(\d{4})/(\d{1,2})", period)
+            valid = False
+            if m1:
+                a, b = int(m1.group(2)), int(m1.group(3))
+                valid = (a, b) in {(2, 3), (4, 5), (6, 7), (8, 9), (10, 11)}
+            elif m2:
+                y1, a, y2, b = int(m2.group(1)), int(m2.group(2)), int(m2.group(3)), int(m2.group(4))
+                valid = (a, b) == (12, 1) and y2 == y1 + 1
+            if not valid:
+                return "期間格式錯誤，請輸入 YYYY/M-M 或 YYYY/M-YYYY/M（雙月配對：12-1、2-3、4-5、6-7、8-9、10-11）。"
+            if any(b.get("period") == period for b in load_known_bills()):
+                return f"帳單期間 {period} 已存在於 KNOWN_BILLS 中。"
+            return None
+
         def submit():
+            period = entries["period"].get().strip()
+            err = _validate_period(period)
+            if err:
+                messagebox.showerror("期間錯誤", err, parent=dlg)
+                return
             try:
                 deg = float(entries["deg"].get().strip())
                 rate = float(entries["rate"].get().strip())
@@ -187,10 +209,10 @@ class App(tk.Tk):
                 if abs(expected - total) > 1:
                     messagebox.showerror("金額不符", f"預期合計 ${expected:.2f}，請檢查計費氣量與帳單金額。", parent=dlg)
                     return
-                result["bill"] = {"deg": deg, "rate": rate, "base": base, "total": total}
+                result["bill"] = {"period": period, "deg": deg, "rate": rate, "base": base, "total": total}
                 dlg.destroy()
             except ValueError:
-                messagebox.showerror("輸入錯誤", "請輸入正確的數字")
+                messagebox.showerror("輸入錯誤", "請輸入正確的數字", parent=dlg)
 
         tk.Button(dlg, text="確認新增", bg="#EA580C", fg="white", relief="flat",
                   command=submit).pack(pady=16)

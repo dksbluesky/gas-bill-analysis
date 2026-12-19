@@ -34,8 +34,8 @@ KNOWN_BILLS = [
     {"deg": 1, "rate": 13.14, "base": 300, "total": 313},
     {"deg": 2, "rate": 13.28, "base": 300, "total": 327},
     {"deg": 1, "rate": 13.41, "base": 300, "total": 313},
-    {"deg": 0, "rate": 13.41, "base": 300.0, "total": 300.0},
-    {"deg": 0, "rate": 13.41, "base": 300.0, "total": 300.0},
+    {"deg": 0, "rate": 13.41, "base": 300.0, "total": 300.0, "period": "2026/6-7"},
+    {"deg": 0, "rate": 13.41, "base": 300.0, "total": 300.0, "period": "2026/8-9"},
     {"deg": 0, "rate": 13.41, "base": 300.0, "total": 300.0, "period": "2026/10-11"},
 ]
 
@@ -79,10 +79,32 @@ def update_html(html_path: Path, daily: list, bills: list) -> bool:
     return True
 
 
+def _validate_period(period: str, existing_bills: list):
+    m1 = re.fullmatch(r"(\d{4})/(\d{1,2})-(\d{1,2})", period)
+    m2 = re.fullmatch(r"(\d{4})/(\d{1,2})-(\d{4})/(\d{1,2})", period)
+    valid = False
+    if m1:
+        a, b = int(m1.group(2)), int(m1.group(3))
+        valid = (a, b) in {(2, 3), (4, 5), (6, 7), (8, 9), (10, 11)}
+    elif m2:
+        y1, a, y2, b = int(m2.group(1)), int(m2.group(2)), int(m2.group(3)), int(m2.group(4))
+        valid = (a, b) == (12, 1) and y2 == y1 + 1
+    if not valid:
+        return "期間格式錯誤，請輸入 YYYY/M-M 或 YYYY/M-YYYY/M（雙月配對：12-1、2-3、4-5、6-7、8-9、10-11）。"
+    if any(b.get("period") == period for b in existing_bills):
+        return f"帳單期間 {period} 已存在於 KNOWN_BILLS 中。"
+    return None
+
+
 def prompt_new_bill():
     print()
     ans = input("是否要新增一筆 gas.e-letter.com.tw 的帳單記錄？(y/n)：").strip().lower()
     if ans != "y":
+        return None
+    period = input("  帳單期間（例 2026/12-2027/1）：").strip()
+    err = _validate_period(period, KNOWN_BILLS)
+    if err:
+        print(err)
         return None
     try:
         deg = float(input("  計費氣量（度）— 不是本次度數（表讀數）：").strip())
@@ -96,7 +118,7 @@ def prompt_new_bill():
         if abs(expected - total) > 1:
             print(f"金額不符：預期合計 ${expected:.2f}，已取消新增帳單。")
             return None
-        return {"deg": deg, "rate": rate, "base": base, "total": total}
+        return {"period": period, "deg": deg, "rate": rate, "base": base, "total": total}
     except ValueError:
         print("輸入格式錯誤，已取消新增帳單。")
         return None
