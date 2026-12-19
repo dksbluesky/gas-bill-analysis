@@ -1,7 +1,7 @@
 # 瓦斯用量分析 Dashboard — Claude Code 操作指南
 
 ## 專案說明
-追蹤家用瓦斯每日用量（無雙月帳單資料，僅有 Domotz/感應器記錄的每日用量），費用為估算值。
+追蹤家用瓦斯每日用量（Excel Daily_Summary）及手動記錄的實際雙月帳單；未有帳單的期間費用為估算值。
 
 ## 檔案結構
 ```
@@ -12,7 +12,7 @@
 └── .gitignore              ← 排除 .xlsm / .xlsx
 ```
 
-> ⚠️ Excel 檔（Gas usage.xlsm）放在本機 `C:\Users\dk098\Documents\House related\`，不進 git repo
+> Excel 檔（Gas usage.xlsm）放在本機專案資料夾，不進 git repo。
 
 ## 常用指令
 
@@ -32,13 +32,13 @@ python update_dashboard.py --dry-run
 
 ## 實際帳單記錄（KNOWN_BILLS）
 無法從 Excel 自動讀取，需從 gas.e-letter.com.tw 歷史帳單手動抄錄後，
-更新 `update_dashboard.py` 內的 `KNOWN_BILLS` 清單（deg / rate / base / total）。
+更新 `update_dashboard.py` 內的 `KNOWN_BILLS` 清單（deg / rate / base / total / 可選 period）。deg 是帳單計費氣量，不是瓦斯表讀數；period 例如 `2026/10-11`，未知期間留空。
 最新一筆帳單的單價會被用作所有月份的估算費率。
 
 ## 資料來源差異（與電費 app 不同）
-- 無雙月帳單，僅有逐日用量記錄（Daily_Summary sheet）
-- 瓦斯實際為**月結**（非雙月），基本費固定 $300/月
-- 單價隨中油牌價每週調整，目前僅有 4 筆實際帳單可參考
+- Excel 僅有逐日用量記錄（Daily_Summary sheet）；另有 7 筆手動記錄的帳單
+- 瓦斯為雙月計費，週期依 12-1、2-3、4-5、6-7、8-9、10-11 配對，每期基本費 $300
+- 估算以小數用量計算；實際帳單以整數度計費，金額可能不同
 
 ## GitHub Pages 網址
 - `https://dksbluesky.github.io/gas-bill-analysis/`

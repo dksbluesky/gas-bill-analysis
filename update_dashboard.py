@@ -34,9 +34,9 @@ KNOWN_BILLS = [
     {"deg": 1, "rate": 13.14, "base": 300, "total": 313},
     {"deg": 2, "rate": 13.28, "base": 300, "total": 327},
     {"deg": 1, "rate": 13.41, "base": 300, "total": 313},
-    {"deg": 59.0, "rate": 13.41, "base": 300.0, "total": 300.0},
-    {"deg": 59.0, "rate": 13.41, "base": 300.0, "total": 300.0},
-    {"deg": 59.0, "rate": 13.41, "base": 300.0, "total": 300.0},
+    {"deg": 0, "rate": 13.41, "base": 300.0, "total": 300.0},
+    {"deg": 0, "rate": 13.41, "base": 300.0, "total": 300.0},
+    {"deg": 0, "rate": 13.41, "base": 300.0, "total": 300.0, "period": "2026/10-11"},
 ]
 
 
@@ -85,13 +85,17 @@ def prompt_new_bill():
     if ans != "y":
         return None
     try:
-        deg = float(input("  計費氣量（度數）：").strip())
+        deg = float(input("  計費氣量（度）— 不是本次度數（表讀數）：").strip())
         rate = float(input("  單價：").strip())
         base = float((input("  基本費（直接按 Enter 預設 300）：").strip() or "300"))
         total = round(deg * rate + base)
         confirm_total = input(f"  合計金額（直接按 Enter 採用試算值 ${total}）：").strip()
         if confirm_total:
             total = float(confirm_total)
+        expected = deg * rate + base
+        if abs(expected - total) > 1:
+            print(f"金額不符：預期合計 ${expected:.2f}，已取消新增帳單。")
+            return None
         return {"deg": deg, "rate": rate, "base": base, "total": total}
     except ValueError:
         print("輸入格式錯誤，已取消新增帳單。")
@@ -101,7 +105,7 @@ def prompt_new_bill():
 def save_known_bills(py_path: Path, bills: list):
     content = py_path.read_text(encoding="utf-8")
     bills_src = "[\n" + "\n".join(
-        f'    {{"deg": {b["deg"]}, "rate": {b["rate"]}, "base": {b["base"]}, "total": {b["total"]}}},'
+        "    " + json.dumps(b, ensure_ascii=False) + ","
         for b in bills
     ) + "\n]"
     pattern = r"KNOWN_BILLS = \[.*?\]"

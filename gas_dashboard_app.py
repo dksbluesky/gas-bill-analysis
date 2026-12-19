@@ -41,7 +41,7 @@ def load_known_bills():
 def save_known_bills(bills):
     content = PY_FILE.read_text(encoding="utf-8")
     bills_src = "[\n" + "\n".join(
-        f'    {{"deg": {b["deg"]}, "rate": {b["rate"]}, "base": {b["base"]}, "total": {b["total"]}}},'
+        "    " + json.dumps(b, ensure_ascii=False) + ","
         for b in bills
     ) + "\n]"
     new_content, count = re.subn(r"KNOWN_BILLS = \[.*?\]", f"KNOWN_BILLS = {bills_src}",
@@ -163,10 +163,10 @@ class App(tk.Tk):
         dlg = tk.Toplevel(self)
         dlg.title("新增帳單記錄")
         dlg.configure(bg="#FFF7ED")
-        dlg.geometry("320x260")
+        dlg.geometry("350x290")
         dlg.grab_set()
 
-        fields = [("計費氣量（度數）", "deg", ""), ("單價", "rate", ""),
+        fields = [("計費氣量（度）— 不是本次度數（表讀數）", "deg", ""), ("單價", "rate", ""),
                   ("基本費", "base", "300"), ("合計金額（可留空自動試算）", "total", "")]
         entries = {}
         for label, key, default in fields:
@@ -183,6 +183,10 @@ class App(tk.Tk):
                 base = float(entries["base"].get().strip() or "300")
                 total_raw = entries["total"].get().strip()
                 total = float(total_raw) if total_raw else round(deg * rate + base)
+                expected = deg * rate + base
+                if abs(expected - total) > 1:
+                    messagebox.showerror("金額不符", f"預期合計 ${expected:.2f}，請檢查計費氣量與帳單金額。", parent=dlg)
+                    return
                 result["bill"] = {"deg": deg, "rate": rate, "base": base, "total": total}
                 dlg.destroy()
             except ValueError:
