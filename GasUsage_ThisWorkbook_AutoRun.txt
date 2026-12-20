@@ -1,0 +1,13 @@
+Option Explicit
+
+Private Sub Workbook_Open()
+
+    ' Automatic monthly operation:
+    ' On the last day of each month, create the next month's sheet.
+    ' If the next month's sheet already exists, the macro does nothing.
+
+    On Error Resume Next
+    RunMonthlyAutomationIfLastDay
+    On Error GoTo 0
+
+End Sub
